@@ -4,7 +4,7 @@ Datadog logging and RUM for Next.js
 
 ## Stack and commands
 
-TypeScript ESM library published to npm as `@gregrickaby/next-datadog`. Vitest, oxlint, oxfmt, lefthook. Node is the latest LTS, set in `.nvmrc`. Dependencies use caret ranges, never pinned. Before any `npm i`, run `ncu -u` so every dependency is the latest. `next`, `dd-trace`, and `server-only` are peer dependencies, also installed as devDependencies for tests.
+TypeScript ESM library published to npm as `@gregrickaby/next-datadog`. Vitest, oxlint, oxfmt, lefthook. Node is the latest LTS, set in `.nvmrc`. Dependencies use caret ranges, never pinned. Before any `npm i`, run `ncu -u` so every dependency is the latest. `next`, `dd-trace`, `server-only`, `@datadog/browser-logs`, `@datadog/browser-rum-slim`, and `@datadog/browser-rum-nextjs` are peer dependencies, also installed as devDependencies for tests.
 
 - `npm run check`: typecheck, `oxlint`, `vitest run --coverage` (95% minimum for statements, branches, functions, and lines; raise it, never lower it), `oxfmt --check`. The fast checks. lefthook runs it before each push.
 - `npm run format`: `oxfmt`. lefthook also fixes lint and format on staged files before each commit.
@@ -14,7 +14,7 @@ TypeScript ESM library published to npm as `@gregrickaby/next-datadog`. Vitest, 
 
 ## Layout
 
-- `src/`: library code and its `*.test.ts` files. Each public entry point is a file in `src/` and an `exports` entry in `package.json` (`./server`, `./config`). Relative imports use `.js` specifiers (NodeNext). No DOM types. Node globals typecheck through `next`'s typings, which pull in `@types/node`.
+- `src/`: library code and its `*.test.ts` files. Each public entry point is a file in `src/` and an `exports` entry in `package.json` (`./server`, `./config`, `./client`). Relative imports use `.js` specifiers (NodeNext). No DOM types: `src/client.ts` reads `location` and `navigator` from `globalThis` through local interfaces. Node globals typecheck through `next`'s typings, which pull in `@types/node`.
 - `tools/`: Node scripts, if any. Typechecked with `tsconfig.tools.json`, which also covers tests.
 
 ## ADRs

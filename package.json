@@ -27,6 +27,9 @@
     "node": "^26.15.0"
   },
   "devDependencies": {
+    "@datadog/browser-logs": "^7.21.0",
+    "@datadog/browser-rum-nextjs": "^7.21.0",
+    "@datadog/browser-rum-slim": "^7.21.0",
     "@evilmartians/lefthook": "^2.3.2",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
@@ -53,9 +56,16 @@
     "./config": {
       "types": "./dist/config.d.ts",
       "default": "./dist/config.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
     }
   },
   "peerDependencies": {
+    "@datadog/browser-logs": "^7.21.0",
+    "@datadog/browser-rum-nextjs": "^7.21.0",
+    "@datadog/browser-rum-slim": "^7.21.0",
     "dd-trace": "^6.28.0",
     "next": "^16.5.1",
     "server-only": "^0.0.1"

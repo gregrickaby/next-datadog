@@ -1,14 +1,14 @@
 # @gregrickaby/next-datadog
 
-Datadog logging for Next.js. Server logs go to the Logs Intake API with APM trace ids attached. Errors Next catches are logged for you.
+Datadog logging and RUM for Next.js. Server logs go to the Logs Intake API with APM trace ids attached. Errors Next catches are logged for you. In the browser, RUM and browser logs start with filters that drop noise the site can't fix.
 
 ## Install
 
 ```sh
-npm i @gregrickaby/next-datadog dd-trace server-only
+npm i @gregrickaby/next-datadog dd-trace server-only @datadog/browser-rum-slim @datadog/browser-logs @datadog/browser-rum-nextjs
 ```
 
-`next`, `dd-trace`, and `server-only` are peer dependencies.
+`next`, `dd-trace`, `server-only`, and the three `@datadog/browser-*` packages are peer dependencies.
 
 ## next.config.ts
 
@@ -67,6 +67,39 @@ await logger.error('Charge failed', errorFields(error))
 ```
 
 Outside production, or without an API key, entries go to the console.
+
+## instrumentation-client.ts
+
+Pass the inlined `DD_*` values in. The package never reads `process.env` in the browser.
+
+```ts
+import { initDatadog } from '@gregrickaby/next-datadog/client'
+
+export { onRouterTransitionStart } from '@gregrickaby/next-datadog/client'
+
+initDatadog({
+  applicationId: process.env.DD_APPLICATION_ID,
+  clientToken: process.env.DD_CLIENT_TOKEN,
+  site: process.env.DD_SITE,
+  service: process.env.DD_SERVICE,
+  env: process.env.DD_ENV,
+  version: process.env.DD_VERSION,
+  // Keep RUM off pages that show personal data.
+  skip: () => /^\/(login|admin)(\/|$)/.test(window.location.pathname),
+  // Added to every RUM event and browser log. Undefined values are left out.
+  context: { region: 'us-east' },
+})
+```
+
+RUM stays off without an application id and client token, and for bots and headless browsers. It uses the slim SDK, so it records no session replay. Before sending, it drops:
+
+- console errors, which the error boundaries already report
+- cancelled RSC prefetches
+- the ResizeObserver loop notice
+- Chrome intervention reports (CSP reports are kept)
+- uncaught errors whose stack has no frame from the site's own origin (a site that serves its scripts from a CDN through `assetPrefix` would lose every uncaught error)
+
+The filters are exported too: `isBot`, `isCancelledPrefetch`, `isResizeObserverLoop`, `isIntervention`, and `isThirdPartyError`.
 
 ## Start script
 
