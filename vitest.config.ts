@@ -6,7 +6,6 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     restoreMocks: true,
     unstubGlobals: true,
-    css: { include: [/\.module\.css$/], modules: { classNameStrategy: 'non-scoped' } },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],

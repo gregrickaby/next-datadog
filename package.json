@@ -1,18 +1,17 @@
 {
   "name": "@gregrickaby/next-datadog",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
   "description": "Datadog logging and RUM for Next.js",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "build": "tsc -p tsconfig.build.json",
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.tools.json",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
+    "prepublishOnly": "npm run build",
     "check": "npm run typecheck && npm run lint && npm run test && npm run format:check"
   },
   "repository": {
@@ -24,7 +23,6 @@
   "bugs": {
     "url": "https://github.com/gregrickaby/next-datadog/issues"
   },
-  "homepage": "https://gregrickaby.github.io/next-datadog/",
   "engines": {
     "node": "^26.15.0"
   },
@@ -32,11 +30,38 @@
     "@evilmartians/lefthook": "^2.3.2",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "happy-dom": "^21.0.4",
+    "dd-trace": "^6.28.0",
+    "next": "^16.5.1",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
+    "server-only": "^0.0.1",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2",
     "vitest": "^5.1.2"
+  },
+  "homepage": "https://github.com/gregrickaby/next-datadog#readme",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "./dist/server.js"
+  ],
+  "exports": {
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "default": "./dist/config.js"
+    }
+  },
+  "peerDependencies": {
+    "dd-trace": "^6.28.0",
+    "next": "^16.5.1",
+    "server-only": "^0.0.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
