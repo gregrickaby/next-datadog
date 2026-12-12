@@ -1,0 +1,42 @@
+{
+  "name": "@gregrickaby/next-datadog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Datadog logging and RUM for Next.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.tools.json",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run format:check"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gregrickaby/next-datadog.git"
+  },
+  "author": "Greg Rickaby",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/gregrickaby/next-datadog/issues"
+  },
+  "homepage": "https://gregrickaby.github.io/next-datadog/",
+  "engines": {
+    "node": "^26.15.0"
+  },
+  "devDependencies": {
+    "@evilmartians/lefthook": "^2.3.2",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "happy-dom": "^21.0.4",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
