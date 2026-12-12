@@ -10,7 +10,7 @@ TypeScript ESM library published to npm as `@gregrickaby/next-datadog`. Vitest, 
 - `npm run format`: `oxfmt`. lefthook also fixes lint and format on staged files before each commit.
 - `npm run build`: `tsc -p tsconfig.build.json`, ESM and `.d.ts` into `dist/`. CI and `prepublishOnly` run it; never run it locally except to check the package.
 - No dev server and no Pages site.
-- Release: bump `version` in `package.json`, commit, tag `vX.Y.Z`, push the tag. `.github/workflows/release.yml` runs `npm publish` through npm trusted publishing (OIDC, no token). The first publish (1.0.0) is manual: `npm login`, then `npm publish`. The trusted publisher can only be added on npmjs.com after the package exists, and the repo must be public for provenance.
+- Release: bump `version` in `package.json`, commit, tag `vX.Y.Z`, push the tag. `.github/workflows/release.yml` runs `npm publish` through npm trusted publishing (OIDC, no token). The trusted publisher can only be added on npmjs.com after the package exists, and the repo must be public for provenance.
 
 ## Layout
 
