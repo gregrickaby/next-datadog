@@ -4,18 +4,18 @@ Datadog logging and RUM for Next.js
 
 ## Stack and commands
 
-TypeScript, Vite, Vitest, CSS modules, oxlint, oxfmt, lefthook. Node is the latest LTS, set in `.nvmrc`. Dependencies use caret ranges, never pinned. Before any `npm i`, run `ncu -u` so every dependency is the latest.
+TypeScript ESM library published to npm as `@gregrickaby/next-datadog`. Vitest, oxlint, oxfmt, lefthook. Node is the latest LTS, set in `.nvmrc`. Dependencies use caret ranges, never pinned. Before any `npm i`, run `ncu -u` so every dependency is the latest. `next`, `dd-trace`, and `server-only` are peer dependencies, also installed as devDependencies for tests.
 
-- `npm run dev`: dev server.
 - `npm run check`: typecheck, `oxlint`, `vitest run --coverage` (95% minimum for statements, branches, functions, and lines; raise it, never lower it), `oxfmt --check`. The fast checks. lefthook runs it before each push.
 - `npm run format`: `oxfmt`. lefthook also fixes lint and format on staged files before each commit.
-- `npm run build`: CI only. Never run it locally.
-- Deploy: `.github/workflows/pages.yml` publishes `dist` to GitHub Pages on each push to `main`. The repo stays private until launch; the Pages site is public.
+- `npm run build`: `tsc -p tsconfig.build.json`, ESM and `.d.ts` into `dist/`. CI and `prepublishOnly` run it; never run it locally except to check the package.
+- No dev server and no Pages site.
+- Release: bump `version` in `package.json`, commit, tag `vX.Y.Z`, push the tag. `.github/workflows/release.yml` runs `npm publish` through npm trusted publishing (OIDC, no token). The first publish (1.0.0) is manual: `npm login`, then `npm publish`. The trusted publisher can only be added on npmjs.com after the package exists, and the repo must be public for provenance.
 
 ## Layout
 
-- `src/`: app code and its `*.test.ts` files. Styles in `*.module.css`. No Node types (`tsconfig.json`).
-- `tools/`: Node scripts. Typechecked with `tsconfig.tools.json`, which also covers tests and `vite.config.ts`.
+- `src/`: library code and its `*.test.ts` files. Each public entry point is a file in `src/` and an `exports` entry in `package.json` (`./server`, `./config`). Relative imports use `.js` specifiers (NodeNext). No DOM types. Node globals typecheck through `next`'s typings, which pull in `@types/node`.
+- `tools/`: Node scripts, if any. Typechecked with `tsconfig.tools.json`, which also covers tests.
 
 ## ADRs
 
@@ -25,14 +25,14 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 `code-review` reads this section.
 
-- Review `.ts`, `.json`, `.yml`, `.css`, `.html`, and Markdown. Skip `package-lock.json`.
-- Blockers: the page throws, a runtime dependency ships without a reason, coverage drops below 95%.
+- Review `.ts`, `.json`, `.yml`, and Markdown. Skip `package-lock.json`.
+- Blockers: breaking or removing an export, coverage below 95%, a runtime `dependencies` entry where a peer dependency belongs.
 - Checks: `~/.claude/scripts/verify.sh` (runs lint fixes if present, format, then check).
-- QA: `qa` in Claude in Chrome, desktop and phone emulation.
+- QA: no browser QA. The package check is `npm pack --dry-run` (only `dist/`, `README.md`, `LICENSE`, `package.json`) plus the tests.
 
 ## Commits
 
 `commit` reads this section.
 
-- Push to `main`. CI runs checks and the build; Pages deploys.
+- Push to `main`. CI runs checks, the build, and `npm pack --dry-run`. A pushed `v*` tag publishes to npm.
 - Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `chore`.
