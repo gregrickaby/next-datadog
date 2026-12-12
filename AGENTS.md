@@ -32,7 +32,6 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 ## Commits
 
-`commit` reads this section.
-
-- Push to `main`. CI runs checks, the build, and `npm pack --dry-run`. A pushed `v*` tag publishes to npm.
+- Ships by PR: work on a branch (`issue-<n>`), open a PR with `gh pr create`, and never commit or push to `main`. Greg reviews and merges.
+- CI runs checks, the build, and `npm pack --dry-run` on each PR. A pushed `v*` tag publishes to npm.
 - Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `chore`.
