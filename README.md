@@ -95,11 +95,12 @@ RUM stays off without an application id and client token, and for bots and headl
 
 - console errors, which the error boundaries already report
 - cancelled RSC prefetches
+- requests to analytics and ad hosts (Google Analytics, Tag Manager, DoubleClick, AdSense) that got no response because a blocker or a dropped connection stopped them, in browser logs only
 - the ResizeObserver loop notice
 - Chrome intervention reports (CSP reports are kept)
 - uncaught errors whose stack has no frame from the site's own origin (a site that serves its scripts from a CDN through `assetPrefix` would lose every uncaught error)
 
-The filters are exported too: `isBot`, `isCancelledPrefetch`, `isResizeObserverLoop`, `isIntervention`, and `isThirdPartyError`.
+The filters are exported too: `isBot`, `isCancelledPrefetch`, `isBlockedTracker`, `isResizeObserverLoop`, `isIntervention`, and `isThirdPartyError`.
 
 ## Start script
 

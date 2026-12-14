@@ -20,6 +20,7 @@ vi.mock('@datadog/browser-rum-nextjs', () => ({ nextjsPlugin, onRouterTransition
 
 const {
   initDatadog,
+  isBlockedTracker,
   isBot,
   isCancelledPrefetch,
   isIntervention,
@@ -198,6 +199,19 @@ describe('initDatadog', () => {
     expect(beforeSend({ status: 'info' })).toBe(true)
   })
 
+  it('drops blocked analytics beacons from browser logs, keeps other status 0 errors', () => {
+    initDatadog(CONFIGURED)
+    const { beforeSend } = logsInit.mock.calls[0]![0] as LogsOptions
+    const failed = (url: string) => ({
+      status: 'error',
+      origin: 'network',
+      http: { status_code: 0, url },
+    })
+    expect(beforeSend(failed('https://www.google-analytics.com/g/collect?v=2'))).toBe(false)
+    expect(beforeSend(failed('https://example.com/api/entries/'))).toBe(true)
+    expect(beforeSend(failed('/api/entries/'))).toBe(true)
+  })
+
   it('drops the ResizeObserver loop notice from RUM and browser logs', () => {
     initDatadog(CONFIGURED)
     const rum = (rumInit.mock.calls[0]![0] as RumOptions).beforeSend
@@ -247,6 +261,33 @@ describe('isCancelledPrefetch', () => {
     expect(isCancelledPrefetch(0, '/news/')).toBe(false)
     expect(isCancelledPrefetch(0, undefined)).toBe(false)
     expect(isCancelledPrefetch(undefined, '/news/?_rsc=xyz')).toBe(false)
+  })
+})
+
+describe('isBlockedTracker', () => {
+  it('matches status 0 to each listed host and its subdomains', () => {
+    for (const host of [
+      'google-analytics.com',
+      'analytics.google.com',
+      'googletagmanager.com',
+      'doubleclick.net',
+      'googlesyndication.com',
+      'adtrafficquality.google',
+    ]) {
+      expect(isBlockedTracker(0, `https://${host}/x`)).toBe(true)
+      expect(isBlockedTracker(0, `https://region1.${host}/x`)).toBe(true)
+    }
+    expect(isBlockedTracker(0, 'https://region1.analytics.google.com/g/collect')).toBe(true)
+  })
+
+  it('ignores look-alike hosts, other statuses, and missing or malformed values', () => {
+    expect(isBlockedTracker(0, 'https://notgoogle-analytics.com/g/collect')).toBe(false)
+    expect(isBlockedTracker(0, 'https://google-analytics.com.evil.example/g/collect')).toBe(false)
+    expect(isBlockedTracker(500, 'https://www.google-analytics.com/g/collect')).toBe(false)
+    expect(isBlockedTracker(undefined, 'https://www.google-analytics.com/g/collect')).toBe(false)
+    expect(isBlockedTracker(0, undefined)).toBe(false)
+    expect(isBlockedTracker(0, 'https://[bad')).toBe(false)
+    expect(isBlockedTracker(0, '/g/collect')).toBe(false)
   })
 })
 

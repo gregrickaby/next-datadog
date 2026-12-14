@@ -9,6 +9,32 @@ export function isCancelledPrefetch(statusCode: number | undefined, url: string 
   return statusCode === 0 && Boolean(url?.includes('_rsc='))
 }
 
+const TRACKER_HOSTS = [
+  'google-analytics.com',
+  'analytics.google.com',
+  'googletagmanager.com',
+  'doubleclick.net',
+  'googlesyndication.com',
+  'adtrafficquality.google',
+]
+
+/**
+ * A request to an analytics or ad host that fails with status 0 got no
+ * response: a blocker or a dropped connection stopped it, which the site can't fix.
+ */
+export function isBlockedTracker(statusCode: number | undefined, url: string | undefined) {
+  if (statusCode !== 0 || !url) {
+    return false
+  }
+  let hostname: string
+  try {
+    hostname = new URL(url, 'http://x').hostname
+  } catch {
+    return false
+  }
+  return TRACKER_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`))
+}
+
 /**
  * Chrome reports a ResizeObserver whose callback resized what it watches as an
  * uncaught error with no stack. The site has no ResizeObserver, so it comes
@@ -125,6 +151,7 @@ export function initDatadog(options: DatadogClientOptions): void {
       !(
         log.status === 'error' &&
         (isCancelledPrefetch(log.http?.status_code, log.http?.url) ||
+          isBlockedTracker(log.http?.status_code, log.http?.url) ||
           isResizeObserverLoop(log.message) ||
           isIntervention(log.origin, log.message) ||
           isThirdPartyError(log.origin, log.error?.stack, location.origin))
