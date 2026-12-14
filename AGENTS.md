@@ -23,7 +23,7 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 ## Review
 
-`code-review` reads this section. GitHub runs the same review on each PR when it opens or leaves draft (`.github/workflows/claude-code-review.yml`, paid from the `ANTHROPIC_API_KEY` secret); answer its comments like any other.
+`code-review` reads this section. GitHub runs the same review on each PR when it opens or leaves draft (`.github/workflows/claude-code-review.yml`, signed in with the `CLAUDE_CODE_OAUTH_TOKEN` secret from `claude setup-token`); answer its comments like any other.
 
 - Review `.ts`, `.json`, `.yml`, and Markdown. Skip `package-lock.json`.
 - Blockers: breaking or removing an export, coverage below 95%, a runtime `dependencies` entry where a peer dependency belongs.
