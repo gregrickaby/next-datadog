@@ -21,16 +21,22 @@ const TRACKER_HOSTS = [
 /**
  * A request to an analytics or ad host that fails with status 0 got no
  * response: a blocker or a dropped connection stopped it, which the site can't fix.
+ * GA4 retries a blocked beacon at `www.google.com/g/collect`, so that one path
+ * on google.com counts too.
  */
 export function isBlockedTracker(statusCode: number | undefined, url: string | undefined) {
   if (statusCode !== 0 || !url) {
     return false
   }
-  let hostname: string
+  let parsed: URL
   try {
-    hostname = new URL(url, 'http://x').hostname
+    parsed = new URL(url, 'http://x')
   } catch {
     return false
+  }
+  const { hostname, pathname } = parsed
+  if ((hostname === 'google.com' || hostname === 'www.google.com') && pathname === '/g/collect') {
+    return true
   }
   return TRACKER_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`))
 }

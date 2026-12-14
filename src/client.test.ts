@@ -280,6 +280,15 @@ describe('isBlockedTracker', () => {
     expect(isBlockedTracker(0, 'https://region1.analytics.google.com/g/collect')).toBe(true)
   })
 
+  it("matches GA4's fallback beacon on google.com, and no other google.com path", () => {
+    expect(isBlockedTracker(0, 'https://www.google.com/g/collect?v=2&tid=G-X')).toBe(true)
+    expect(isBlockedTracker(0, 'https://google.com/g/collect')).toBe(true)
+    expect(isBlockedTracker(0, 'https://www.google.com/recaptcha/api.js')).toBe(false)
+    expect(isBlockedTracker(0, 'https://www.google.com/g/collectx')).toBe(false)
+    expect(isBlockedTracker(0, 'https://maps.google.com/g/collect')).toBe(false)
+    expect(isBlockedTracker(500, 'https://www.google.com/g/collect')).toBe(false)
+  })
+
   it('ignores look-alike hosts, other statuses, and missing or malformed values', () => {
     expect(isBlockedTracker(0, 'https://notgoogle-analytics.com/g/collect')).toBe(false)
     expect(isBlockedTracker(0, 'https://google-analytics.com.evil.example/g/collect')).toBe(false)
