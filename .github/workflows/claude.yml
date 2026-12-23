@@ -29,12 +29,18 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
+          # Keeps the workflow token out of git config. The action still puts its
+          # own app token in the origin URL, where Claude can read it.
+          persist-credentials: false
 
       - name: Run Claude Code
         id: claude
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+          # Comments from anyone else never reach Claude.
+          include_comments_by_actor: 'gregrickaby,claude[bot],github-actions[bot]'
 
           # This is an optional setting that allows Claude to read CI results on PRs
           additional_permissions: |
@@ -43,4 +49,4 @@ jobs:
           # Optional: Give a custom prompt to Claude. If this is not specified, Claude will perform the instructions specified in the comment that tagged it.
           # prompt: 'Update the pull request description to include a summary of changes.'
 
-          claude_args: '--model claude-opus-5-6 --effort xhigh'
+          claude_args: '--model claude-opus-5-6'
