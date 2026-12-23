@@ -32,6 +32,6 @@ Local reviews and the GitHub review both follow [docs/review.md](docs/review.md)
 
 ## Commits
 
-- Ships by PR: work on a branch (`issue-<n>`), open a PR with `gh pr create`, and never commit or push to `main`. Auto-merge merges it once the checks pass and the review is settled. Turn it off before another push, and never merge directly. Greg merges PRs that get no review: Dependabot, forks, and PRs that edit `claude-code-review.yml`.
+- Ships by PR: work on a branch (`issue-<n>`), open a PR with `gh pr create`, and never commit or push to `main`. Once `claude[bot]` approves the last push and each finding is settled, turn on auto-merge (`gh pr merge --auto --merge`). Turn it off before another push, and never merge directly. Greg merges PRs that get no review: Dependabot, forks, and PRs that edit `claude-code-review.yml`.
 - CI runs checks, the build, and `npm pack --dry-run` on each PR. A pushed `v*` tag publishes to npm.
 - Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `chore`.
