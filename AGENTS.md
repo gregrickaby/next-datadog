@@ -23,7 +23,7 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 ## Review
 
-`code-review` reads this section. GitHub runs the same review on Opus when a PR opens, reopens, or leaves draft (`.github/workflows/claude-code-review.yml`, skipped when CI would skip), and `.github/workflows/claude.yml` answers `@claude` in issues and PR comments; comment `@claude review` for another pass. Both sign in with the `CLAUDE_CODE_OAUTH_TOKEN` secret. Answer the review's comments like any other.
+Local reviews and the GitHub review both follow [docs/review.md](docs/review.md), on top of the rules above and this section. The review (`.github/workflows/claude-code-review.yml`) runs when a PR opens, gets a push, reopens or leaves draft. It skips drafts, Dependabot and forks. Its check fails when no review was posted, as on a PR that edits that workflow. Comment `@claude review` for another pass. Answer the review's comments like any other. Both Claude workflows need the `CLAUDE_CODE_OAUTH_TOKEN` secret.
 
 - Review `.ts`, `.json`, `.yml`, and Markdown. Skip `package-lock.json`.
 - Blockers: breaking or removing an export, coverage below 95%, a runtime `dependencies` entry where a peer dependency belongs.
@@ -32,6 +32,6 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 ## Commits
 
-- Ships by PR: work on a branch (`issue-<n>`), open a PR with `gh pr create`, and never commit or push to `main`. Greg reviews and merges.
+- Ships by PR: work on a branch (`issue-<n>`), open a PR with `gh pr create`, and never commit or push to `main`. Once `claude[bot]` approves the last push and each finding is settled, turn on auto-merge (`gh pr merge --auto --merge`). Turn it off before another push, and never merge directly. Greg merges PRs that get no review: Dependabot, forks, and PRs that edit `claude-code-review.yml`.
 - CI runs checks, the build, and `npm pack --dry-run` on each PR. A pushed `v*` tag publishes to npm.
 - Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `chore`.
